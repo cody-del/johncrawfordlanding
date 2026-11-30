@@ -94,7 +94,7 @@ async function runHumanCheck({expired = false, ageMs = 0, failScript = false} = 
     },
   };
   const human = vm.runInNewContext(`${app.slice(start, end)}\nhumanCheck`, sandbox)({
-    dataset: {leadForm: 'contact'}, querySelector: () => ({before() {}}),
+    dataset: {leadForm: 'contact'}, querySelector: () => ({before() {}, after() {}}),
   });
   await new Promise(resolve => setImmediate(resolve));
   clock.now += ageMs;
