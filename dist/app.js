@@ -82,7 +82,9 @@ if (heroCopy && 'ResizeObserver' in window) {
 }
 let wantsPlayback = false;
 let playbackReady = false;
-const autoPlaybackAllowed = () => !reduceMotion.matches && !connection?.saveData && !['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
+// Phones keep the still poster: on a phone the hero is only a strip behind the heading, and the 2 MB
+// mobile loop became the page's Largest Contentful Paint (~5.8 s) on cellular data. Desktop keeps it.
+const autoPlaybackAllowed = () => !mobileVideo.matches && !reduceMotion.matches && !connection?.saveData && !['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
 let heroVisible = true;
 
 function ensureVideoSource() {
@@ -241,7 +243,9 @@ function humanCheck(form) {
     }));
   });
   const container = Object.assign(document.createElement('div'), { className: 'lead-form-turnstile' });
-  form.querySelector('button[type="submit"]').before(container);
+  // Below the button: when Cloudflare does show its "Verify you are human" box (VPNs, privacy browsers),
+  // it opens under the button instead of pushing the button down just as the visitor goes to tap it.
+  form.querySelector('button[type="submit"]').after(container);
   let widget;
   let failed = false;
   let needsTick = false;

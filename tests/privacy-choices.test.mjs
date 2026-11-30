@@ -112,3 +112,12 @@ test('the privacy policy discloses Google Ads, Meta, GA4 and the opt-out, and le
   assert.ok(legal.includes("const COOKIE = 'jc_ad_optout';"));
   assert.ok(legal.includes('navigator.globalPrivacyControl === true'));
 });
+
+// Conversion friction (Dec 1, 2026): phones keep the still hero poster (no 2 MB video), and the
+// Turnstile box sits under the submit button so it can never push the button down.
+test('phones skip the hero video and Turnstile opens below the submit button', () => {
+  const app = readFileSync(new URL('../dist/app.js', import.meta.url), 'utf8');
+  assert.match(app, /const autoPlaybackAllowed = \(\) => !mobileVideo\.matches && /);
+  assert.ok(app.includes(`form.querySelector('button[type="submit"]').after(container);`));
+  assert.ok(!app.includes(`form.querySelector('button[type="submit"]').before(container);`));
+});
