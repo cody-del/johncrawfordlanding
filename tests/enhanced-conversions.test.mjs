@@ -30,15 +30,12 @@ test('the Ads tag config allows enhanced conversions on both pages', () => {
   }
 });
 
-test('both privacy texts disclose the hashed email and that phone and SMS choices are never sent', () => {
+test('the privacy policy discloses the hashed email, and opted-out visitors send no email', () => {
   const full = text(read('privacy/index.html'));
   assert.match(full, /hashed \(one-way encrypted\) copy of the email address you entered/);
-  assert.match(full, /Your name, phone number, message and SMS choices are never sent to Google Ads/);
+  assert.match(full, /Your name, phone number and message are never sent to Google Ads/);
+  assert.match(full, /your email is not sent to Google Ads/);
   assert.match(full, /Mobile information will not be shared with third parties or affiliates for marketing or promotional purposes/);
-  for (const page of ['index.html', 'motorized-shades/index.html']) {
-    const dialog = text(read(page).match(/<dialog class="landing-info-dialog" id="landing-privacy-dialog"[\s\S]*?<\/dialog>/)[0]);
-    assert.match(dialog, /hashed \(one-way encrypted\) copy of your email address/);
-    assert.match(dialog, /your name, phone number, message and SMS choices are never sent/);
-    assert.doesNotMatch(dialog, /ChatGPT Sites|audience-tracking/);
-  }
+  const js = read('app.js');
+  assert.ok(js.includes("if (!window.jcAdOptOut && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(leadEmail)) gtag('set', 'user_data', { email: leadEmail });"), 'email only when not opted out');
 });

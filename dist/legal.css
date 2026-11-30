@@ -15,3 +15,8 @@
 }
 .legal-readable ul { margin-top: 16px; padding-left: 1.4em; list-style: disc; }
 .legal-readable li + li { margin-top: 8px; }
+
+/* Your Privacy Choices buttons on the privacy page. */
+.legal-page .privacy-choices { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.legal-page .privacy-choices .btn { min-height: 44px; }
+.legal-page .privacy-choices-status { font-weight: 600; }
