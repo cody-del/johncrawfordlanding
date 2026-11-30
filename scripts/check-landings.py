@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1] / 'dist'
 LANDINGS = {Path('index.html'), Path('motorized-shades/index.html')}
 LEGAL = {Path('privacy/index.html'), Path('terms/index.html'), Path('accessibility/index.html'), Path('sms-consent/index.html')}
 PAGES = LANDINGS | LEGAL
-POLICY_LINKS = {'/accessibility/', '/privacy/', '/terms/', '/sms-consent/'}
+POLICY_LINKS = {'/accessibility/', '/privacy/', '/terms/', '/sms-consent/', '/privacy/#your-privacy-choices'}
 LEGAL_LINKS = POLICY_LINKS | {'/', '/#contact', 'mailto:john@johncrawford.com'}
 
 
@@ -55,16 +55,15 @@ while pending:
         page.feed(text)
         assert page.headings == 1, f'{relative}: expected one H1'
         assert 'name="robots" content="noindex, nofollow"' in text, f'{relative}: must stay out of search results'
-        assert POLICY_LINKS <= set(page.links), f'{relative}: footer must link Accessibility, Privacy Policy, Terms of Service and SMS Terms'
+        assert POLICY_LINKS <= set(page.links), f'{relative}: footer must link Accessibility, Privacy Policy, Terms of Service, SMS Terms and Your Privacy Choices'
         allowed = POLICY_LINKS if relative in LANDINGS else LEGAL_LINKS
         if relative in LANDINGS:
             assert 'contact' in page.ids, f'{relative}: missing quote form'
         else:
             scripts = re.findall(r'<script\b[^>]*>', text)
-            # The CookieScript banner (every page) and legal.js are the only scripts on the policy pages.
-            cookiescript = '<script type="text/javascript" charset="UTF-8" src="https://cdn.cookie-script.com/s/bb49fbb8483ced09e550fab9f04307c1.js">'
+            # ClickCease and legal.js (quote links, footer year, Your Privacy Choices) are the only scripts on the policy pages.
             clickcease = '<script async src="https://ob.esnbranding.com/i/812741747104d2a36e3927a603f46db5.js" class="ct_clicktrue">'
-            assert scripts == [cookiescript, clickcease, '<script src="/legal.js?v=legal-1" defer>'], f'{relative}: policy pages load only the cookie banner, ClickCease and legal.js'
+            assert scripts == [clickcease, '<script src="/legal.js?v=legal-2" defer>'], f'{relative}: policy pages load only ClickCease and legal.js'
         for href in page.links:
             assert href.startswith('#') or href == 'tel:+18188845464' or href in allowed, f'{relative}: unexpected outbound link: {href}'
             if href.startswith('#'):

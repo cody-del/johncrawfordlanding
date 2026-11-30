@@ -12,62 +12,45 @@ const read = path => readFileSync(new URL(`../dist/${path}`, import.meta.url), '
 const text = html => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
 const COMPANY = 'John Crawford Company';
 
-// Optional A2P 10DLC SMS consent on both landing forms: two separate, unchecked, optional boxes.
-test('both landing forms offer service and promotional SMS opt-ins, unchecked and optional', () => {
+// The landing pages don't text leads, so they collect no SMS consent (Nov 30, 2026). SMS opt-in happens only
+// on the website forms; under the button the landing form links the Privacy Policy and Terms instead.
+test('landing forms have no SMS checkboxes and link the Privacy Policy and Terms under the button', () => {
   for (const page of ['index.html', 'motorized-shades/index.html']) {
     const html = read(page);
     const form = html.match(/<form class="landing-form"[\s\S]*?<\/form>/)[0];
-    const fieldset = form.match(/<fieldset class="landing-sms-consent">[\s\S]*?<\/fieldset>/)?.[0];
-    assert.ok(fieldset, `${page}: SMS fieldset`);
-    assert.match(fieldset, /<legend>SMS updates \(optional\)<\/legend>/);
-    for (const name of ['sms_transactional', 'sms_marketing']) {
-      const box = fieldset.match(new RegExp(`<input[^>]*name="${name}"[^>]*>`))?.[0];
-      assert.ok(box, `${page}: ${name} checkbox`);
-      assert.match(box, /type="checkbox"/);
-      assert.doesNotMatch(box, /\bchecked\b|\brequired\b/, `${page}: ${name} must be unchecked and optional`);
-      assert.match(box, /aria-describedby="sms-disclosure"/);
-    }
-    assert.ok(text(fieldset).includes(`I agree to receive service texts from ${COMPANY} about consultations, appointments, estimates, installations, repairs, and customer support.`));
-    assert.ok(text(fieldset).includes(`I agree to receive promotional texts from ${COMPANY} about offers and product news.`));
-    assert.ok(fieldset.includes('id="sms-disclosure"'));
-    assert.ok(text(fieldset).includes('For either option: Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of purchase.'));
-    for (const href of ['/privacy/', '/terms/', '/sms-consent/']) assert.ok(fieldset.includes(`href="${href}"`), `${page}: ${href} link`);
-    // After the contact fields, before the submit button (where Turnstile is inserted).
-    assert.ok(form.indexOf('name="email"') < form.indexOf('landing-sms-consent'));
-    assert.ok(form.indexOf('landing-sms-consent') < form.indexOf('type="submit"'));
-    assert.match(html, /<a href="\/sms-consent\/">SMS Terms<\/a>/, `${page}: footer SMS Terms link`);
+    assert.doesNotMatch(form, /sms_transactional|sms_marketing|landing-sms-consent|type="checkbox"/, `${page}: no SMS consent on the landing form`);
+    const terms = form.match(/<p class="landing-privacy">[\s\S]*?<\/p>/)?.[0];
+    assert.ok(terms, `${page}: terms line`);
+    assert.ok(form.indexOf('type="submit"') < form.indexOf('class="landing-privacy"'), `${page}: terms line sits under the button`);
+    assert.ok(text(terms).includes('By requesting a quote, you agree to our Privacy Policy and Terms.'));
+    for (const href of ['/privacy/', '/terms/', '/privacy/#your-privacy-choices']) assert.ok(terms.includes(`href="${href}"`), `${page}: ${href}`);
+    assert.doesNotMatch(html, /landing-privacy-dialog/, `${page}: the old privacy dialog is gone`);
   }
 });
 
-test('app.js sends the two SMS choices as booleans', () => {
+test('app.js no longer sends SMS choices from the landing form', () => {
   const app = read('app.js');
-  assert.ok(app.includes(`payload.smsTransactionalOptIn = form.querySelector('[name="sms_transactional"]')?.checked === true;`));
-  assert.ok(app.includes(`payload.smsMarketingOptIn = form.querySelector('[name="sms_marketing"]')?.checked === true;`));
-  assert.ok(app.includes(':not([type="checkbox"])'), 'checkboxes keep their aria-describedby');
+  assert.doesNotMatch(app, /smsTransactionalOptIn|smsMarketingOptIn|sms_transactional|sms_marketing/);
+  assert.ok(app.includes(':not([type="checkbox"])'), 'field validation still skips checkboxes');
 });
 
-test('the policies carry the SMS clauses and the SMS consent page exists', () => {
+test('the policies say these pages collect no SMS consent; the SMS page points to the website forms', () => {
   const privacy = text(read('privacy/index.html'));
-  assert.ok(privacy.includes('Mobile Information and SMS'));
+  assert.ok(privacy.includes('These pages do not collect consent to text messages'));
   assert.ok(privacy.includes('Mobile information will not be shared with third parties or affiliates for marketing or promotional purposes.'));
-  assert.ok(privacy.includes('Transactional and promotional SMS choices are collected separately.'));
-  assert.ok(privacy.includes('whether you opt in to service texts, promotional texts, both or neither'));
   const terms = text(read('terms/index.html'));
   assert.ok(terms.includes('SMS Terms'));
-  assert.ok(terms.includes('By selecting an SMS opt-in checkbox, you consent only to the message category described beside that checkbox.'));
-  assert.ok(terms.includes('Carriers are not liable for delayed or undelivered messages.'));
   assert.ok(existsSync(new URL('../dist/sms-consent/index.html', import.meta.url)));
   const sms = read('sms-consent/index.html');
   assert.match(sms, /<h1>SMS Consent and Messaging Information<\/h1>/);
   assert.match(sms, /<meta name="robots" content="noindex, nofollow">/);
-  for (const heading of ['How Website Visitors Opt In', 'Consent Is Specific and Voluntary', 'Mobile Information and Sharing', 'Message Types', 'Contact Us']) {
-    assert.ok(sms.includes(`<h2>${heading}</h2>`), heading);
-  }
+  assert.ok(text(sms).includes('Visitors opt in only through the contact and quote forms on our website'));
+  assert.ok(text(sms).includes('These go.johncrawfordcompany.com quote pages do not collect SMS consent.'));
   assert.ok(text(sms).includes(`${COMPANY} does not sell, rent, lease, or share SMS opt-in data, phone numbers, or consent records with third parties or affiliates for their marketing or promotional purposes.`));
-  assert.ok(text(sms).includes('Effective November 25, 2026.'));
-  assert.ok(sms.includes('(818) 884-5464'));
-  for (const page of ['privacy/index.html', 'terms/index.html', 'accessibility/index.html', 'sms-consent/index.html']) {
+  assert.ok(text(sms).includes('Effective November 30, 2026.'));
+  for (const page of ['privacy/index.html', 'terms/index.html', 'accessibility/index.html', 'sms-consent/index.html', 'index.html', 'motorized-shades/index.html']) {
     assert.match(read(page), /<a href="\/sms-consent\/"( aria-current="page")?>SMS Terms<\/a>/, `${page}: footer SMS Terms link`);
+    assert.match(read(page), /<a href="\/privacy\/#your-privacy-choices">Your Privacy Choices<\/a>/, `${page}: footer Your Privacy Choices link`);
   }
 });
 

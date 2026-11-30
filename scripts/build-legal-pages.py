@@ -15,7 +15,7 @@ QUOTE_LINK = f'href="{QUOTE}" data-quote-link'
 PHONE = '<a href="tel:+18188845464">(818) 884-5464</a>'
 EMAIL = '<a href="mailto:john@johncrawford.com">john@johncrawford.com</a>'
 ADDRESS = '22311 Ventura Blvd #101, Woodland Hills, CA 91364'
-LINKS = [('/accessibility/', 'Accessibility'), ('/privacy/', 'Privacy Policy'), ('/terms/', 'Terms of Service'), ('/sms-consent/', 'SMS Terms')]
+LINKS = [('/accessibility/', 'Accessibility'), ('/privacy/', 'Privacy Policy'), ('/terms/', 'Terms of Service'), ('/sms-consent/', 'SMS Terms'), ('/privacy/#your-privacy-choices', 'Your Privacy Choices')]
 
 PAGES = [
     {
@@ -23,16 +23,25 @@ PAGES = [
         'description': 'How John Crawford Company handles quote requests and contact information sent through these pages.',
         'body': f'''
   <h1>Privacy Policy</h1>
-  <p class="legal-date">Effective November 25, 2026.</p>
+  <p class="legal-date">Effective November 30, 2026.</p>
   <p>This policy describes the information John Crawford Company collects through these pages and how to contact us about it.</p>
   <h2>Information you provide</h2>
-  <p>When you request a quote, we receive the name, phone number and email you enter the appointment type you choose, and whether you opt in to service texts, promotional texts, both or neither. If you call or email us, we receive the contact information and project details you share.</p>
+  <p>When you request a quote, we receive the name, phone number and email you enter and the appointment type you choose. These pages do not collect consent to text messages, and we do not send marketing texts to people who request a quote here. If you call or email us, we receive the contact information and project details you share.</p>
   <h2>How your information is used</h2>
   <p>We use your information to respond to your request, discuss your project and arrange a showroom appointment or in-home consultation.</p>
   <h2>Service providers</h2>
   <p>Quote requests are kept in HighLevel, the customer relationship system we use to manage inquiries. These pages are hosted through Netlify. Hosting providers may process technical information, such as IP addresses, browser details and request logs, to deliver and secure the pages. Our forms use Cloudflare Turnstile to confirm that a person, not an automated program, is sending them; Cloudflare receives browser and device information for that check.</p>
-  <h2>Tracking</h2>
-  <p>If you allow Targeting cookies in our cookie notice, we use the Meta Pixel (Meta Platforms) to measure our ads and to show our ads on Facebook and Instagram to people who visited these pages. It records pages viewed and that a quote or appointment request was sent, never the details you type into a form. For visitors in California, we turn on Meta's Limited Data Use setting, which restricts how Meta may use this data. If you decline or later turn Targeting off in the cookie settings, the Meta Pixel does not run. Our landing pages also use the Google tag from Google Ads (Google LLC) to measure our Google ads. It records that a visit came from a Google ad and that a quote request was sent. When you send a quote request, the Google tag also sends Google Ads a hashed (one-way encrypted) copy of the email address you entered, so Google can match the request to an ad click (enhanced conversions). Your name, phone number, message and SMS choices are never sent to Google Ads. For visitors who arrive from a Google ad, the phone number on the page may be replaced with a Google forwarding number that rings us, so Google Ads can report calls from the ad; Google receives the call's time, duration and caller area code. Through Google Consent Mode, Google sets advertising cookies only if you allow Targeting cookies; otherwise it receives only limited, cookieless information about the visit. If you allow Performance cookies, we use Google Analytics 4 (Google LLC) to understand how visitors use these pages, such as pages viewed, taps on our phone number and that a quote request was sent. It never receives the details you type into a form or your SMS choices, and it does not run if you decline Performance cookies. To protect our advertising from fraudulent clicks, our pages also use ClickCease, a click-fraud detection service from CHEQ. It receives technical information about each visit, such as IP address, browser and device details, to identify automated or invalid ad clicks. Because it is a security measure, it runs for every visitor. A cookie notice from CookieScript lets you review and change your cookie choices; it saves your choice in a cookie on your device. The pages do not change their behavior in response to browser Do Not Track signals.</p>
+  <h2>Tracking and advertising</h2>
+  <p>These pages use the Google tag from Google Ads (Google LLC) to measure our Google ads. It records that a visit came from a Google ad and that a quote request was sent. When you send a quote request, the Google tag also sends Google Ads a hashed (one-way encrypted) copy of the email address you entered, so Google can match the request to an ad click (enhanced conversions). Your name, phone number and message are never sent to Google Ads. For visitors who arrive from a Google ad, the phone number on the page may be replaced with a Google forwarding number that rings us, so Google Ads can report calls from the ad; Google receives the call's time, duration and caller area code.</p>
+  <p>We also use the Meta Pixel (Meta Platforms) to measure our ads and show them on Facebook and Instagram to people who visited these pages. It records pages viewed and that a quote request was sent, never the details you type into a form. For visitors in California, we turn on Meta's Limited Data Use setting, which restricts how Meta may use this data.</p>
+  <p>We use Google Analytics 4 (Google LLC) to understand how visitors use these pages, such as pages viewed, taps on our phone number and that a quote request was sent. It never receives the details you type into a form.</p>
+  <p>Sharing visit information with Google and Meta for advertising can count as "sharing" personal information under California law. You can opt out at any time; see Your Privacy Choices below. To protect our advertising from fraudulent clicks, our pages also use ClickCease, a click-fraud detection service from CHEQ. It receives technical information about each visit, such as IP address, browser and device details, to identify automated or invalid ad clicks. Because it is a security measure, it runs for every visitor.</p>
+  <h2 id="your-privacy-choices">Your Privacy Choices</h2>
+  <p>You can opt out of the sale or sharing of your personal information for advertising on these pages. When you opt out, Google is told not to use advertising cookies or ad data from your visit, the Meta Pixel does not load, and your email is not sent to Google Ads. Google Analytics and ClickCease still run. Your choice is saved in a cookie on this device and browser; if you clear cookies or use another device, choose again.</p>
+  <p>If your browser sends a Global Privacy Control signal, we treat it as an opt-out automatically. These pages do not respond to Do Not Track signals.</p>
+  <p class="privacy-choices" data-privacy-choices><button class="btn btn-primary" type="button" data-ad-optout="on">Opt out of ad sharing</button> <button class="btn btn-showroom-contact" type="button" data-ad-optout="off">Allow ad sharing</button></p>
+  <p class="privacy-choices-status" data-privacy-status role="status"></p>
+  <p>You can also opt out by calling {PHONE} or emailing {EMAIL}.</p>
   <h2>Mobile Information and SMS</h2>
   <p>Mobile information will not be shared with third parties or affiliates for marketing or promotional purposes. Sharing with subcontractors and service providers that support customer service, scheduling, website operations, or message delivery is permitted only as needed to provide those services.</p>
   <p>SMS consent is optional and is not a condition of purchase. If you choose to opt in, message frequency varies and message and data rates may apply. Reply STOP to cancel and HELP for assistance. Transactional and promotional SMS choices are collected separately. See <a href="/sms-consent/">SMS Consent and Messaging Information</a>.</p>
@@ -87,10 +96,10 @@ PAGES = [
         'description': 'How John Crawford Company collects optional SMS consent, the texts it sends, and how to opt out.',
         'body': f'''
   <h1>SMS Consent and Messaging Information</h1>
-  <p class="legal-date">Effective November 25, 2026.</p>
+  <p class="legal-date">Effective November 30, 2026.</p>
   <p>John Crawford Company sends text messages only to people who choose to receive them. This page explains how that choice is made and what to expect.</p>
   <h2>How Website Visitors Opt In</h2>
-  <p>Visitors opt in through the contact and quote forms on www.johncrawfordcompany.com and on these go.johncrawfordcompany.com pages. Each form has two independent, optional checkboxes, both unchecked by default:</p>
+  <p>Visitors opt in only through the contact and quote forms on our website, www.johncrawfordcompany.com. These go.johncrawfordcompany.com quote pages do not collect SMS consent. Each website form has two independent, optional checkboxes, both unchecked by default:</p>
   <ul>
     <li><strong>Service texts:</strong> “I agree to receive service texts from John Crawford Company about consultations, appointments, estimates, installations, repairs, and customer support.”</li>
     <li><strong>Promotional texts:</strong> “I agree to receive promotional texts from John Crawford Company about offers and product news.”</li>
@@ -119,7 +128,6 @@ def render(page):
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <script type="text/javascript" charset="UTF-8" src="https://cdn.cookie-script.com/s/bb49fbb8483ced09e550fab9f04307c1.js"></script>
   <script async src="https://ob.esnbranding.com/i/812741747104d2a36e3927a603f46db5.js" class="ct_clicktrue"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{escape(title)}</title>
@@ -130,8 +138,8 @@ def render(page):
   <link rel="stylesheet" href="/assets/fonts.css?v=fonts-2">
   <link rel="stylesheet" href="/styles.css?v=appointments-1">
   <link rel="stylesheet" href="/landings.css?v=appointment-options-1">
-  <link rel="stylesheet" href="/legal.css?v=legal-2">
-  <script src="/legal.js?v=legal-1" defer></script>
+  <link rel="stylesheet" href="/legal.css?v=legal-3">
+  <script src="/legal.js?v=legal-2" defer></script>
 </head>
 <body class="landing-page landing-legal">
 <noscript><iframe src="https://ob.esnbranding.com/ns/812741747104d2a36e3927a603f46db5.html?ch=" width="0" height="0" style="display:none"></iframe></noscript>

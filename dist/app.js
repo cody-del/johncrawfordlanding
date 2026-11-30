@@ -344,11 +344,7 @@ document.querySelectorAll('form[data-lead-form]').forEach(form => {
       if (token === null) throw new Error('Please tick the box to confirm you’re a person, then send again.');
       const payload = Object.fromEntries(new FormData(form));
       payload.form = form.dataset.leadForm;
-      // Optional SMS consent, sent as two independent yes/no choices (both unchecked by default).
-      delete payload.sms_transactional;
-      delete payload.sms_marketing;
-      payload.smsTransactionalOptIn = form.querySelector('[name="sms_transactional"]')?.checked === true;
-      payload.smsMarketingOptIn = form.querySelector('[name="sms_marketing"]')?.checked === true;
+      // No SMS consent on these landing pages (leads are not texted); the lead function records it as No.
       payload.page = location.pathname;
       // Time since the page started loading, on this browser's own clock.
       payload.elapsedMs = Math.round(performance.now());
@@ -367,24 +363,24 @@ document.querySelectorAll('form[data-lead-form]').forEach(form => {
       form.reset();
       form.classList.add('is-sent');
       show(result.warning || 'Thank you. We received your request. We’ll contact you to discuss your project and arrange a consultation. Your appointment is not yet confirmed.', false);
-      // Meta Pixel lead, only for a lead GHL confirmed and only if the visitor allowed Targeting cookies
-      // (otherwise CookieScript never loaded the pixel and fbq doesn't exist). No contact details are sent.
+      // Meta Pixel lead, only for a lead GHL confirmed. The pixel isn't loaded for visitors who opted out of
+      // ad tracking or send Global Privacy Control, so fbq doesn't exist for them. No contact details are sent.
       try { if (typeof fbq === 'function') fbq('track', 'Lead'); } catch {}
       // Google Ads lead conversion ("SS - Submit Lead Form"), also only for a lead GHL confirmed. The GHL
       // contact id is the transaction id, so a repeat send for the same contact counts once. Google Consent
-      // Mode (set by CookieScript) decides whether Google may use ad cookies and user data for it.
+      // Mode (set by the privacy-choices script in <head>) decides whether Google may use ad cookies and user data.
       // Enhanced conversions, email only: the Google tag hashes the email before sending it to Google Ads
       // ('allow_enhanced_conversions' is on in the AW config in <head>). Phone, name, message and SMS choices
-      // are never sent (the privacy policy promises mobile numbers aren't shared). GA4 ignores user_data
-      // because user-provided data collection is off in the GA4 property.
+      // are never sent (the privacy policy promises mobile numbers aren't shared). Skipped for visitors who
+      // opted out or send Global Privacy Control. GA4 ignores user_data (user-provided data collection is off).
       try {
         if (typeof gtag === 'function') {
-          if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leadEmail)) gtag('set', 'user_data', { email: leadEmail });
+          if (!window.jcAdOptOut && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leadEmail)) gtag('set', 'user_data', { email: leadEmail });
           gtag('event', 'conversion', { send_to: 'AW-853283675/sDwoCL-Q6uEcENum8JYD', ...(result.contactId ? { transaction_id: 'lead_' + result.contactId } : {}) });
         }
       } catch {}
-      // GA4 lead event, only on the live go. host and only if the visitor allowed Performance cookies
-      // (CookieScript loads GA4 then). send_to keeps it out of Google Ads. No contact details are sent.
+      // GA4 lead event, only on the live go. host (where the <head> snippet loads GA4). send_to keeps it out
+      // of Google Ads. No contact details are sent.
       try {
         if (location.hostname === GA4_HOST && typeof gtag === 'function') gtag('event', 'generate_lead', { send_to: GA4_ID, form_id: form.dataset.leadForm || 'quote' });
       } catch {}
