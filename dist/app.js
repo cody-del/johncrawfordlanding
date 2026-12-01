@@ -399,3 +399,74 @@ document.querySelectorAll('form[data-lead-form]').forEach(form => {
     }
   });
 });
+
+// Lightweight review rotation: mobile only, with no third-party embed or tracking.
+const landingReviewSection = document.querySelector('.landing-review-strip');
+if (landingReviewSection) {
+  const track = landingReviewSection.querySelector('.landing-reviews-track');
+  const controls = landingReviewSection.querySelector('.landing-reviews-controls');
+  if (track && controls) {
+    const mobile = matchMedia('(max-width: 600px)');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const dots = [...controls.querySelectorAll('[data-review-index]')];
+    const toggle = controls.querySelector('.landing-reviews-toggle');
+    let current = 0;
+    let paused = reduced.matches;
+    let visible = false;
+    let hovering = false;
+    let timer;
+    let scrollTimer;
+    const update = () => {
+      dots.forEach((dot, index) => {
+        if (index === current) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+      toggle.innerHTML = `${paused ? 'Play' : 'Pause'}<span class="sr-only"> automatic reviews</span>`;
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      if (mobile.matches && visible && !paused && !hovering && !document.hidden) {
+        timer = setTimeout(() => move((current + 1) % dots.length), 7000);
+      }
+    };
+    const move = index => {
+      current = index;
+      track.scrollTo({ left: current * track.clientWidth, behavior: reduced.matches ? 'instant' : 'smooth' });
+      update();
+      schedule();
+    };
+    const pause = () => { paused = true; update(); schedule(); };
+    dots.forEach((dot, index) => dot.addEventListener('click', () => { pause(); move(index); }));
+    toggle.addEventListener('click', () => { paused = !paused; update(); schedule(); });
+    landingReviewSection.addEventListener('focusin', event => { if (event.target !== toggle) pause(); });
+    track.addEventListener('pointerdown', pause, { passive: true });
+    track.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { hovering = true; schedule(); } });
+    track.addEventListener('pointerleave', () => { hovering = false; schedule(); });
+    track.addEventListener('keydown', event => {
+      if (!mobile.matches || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault(); pause();
+      move((current + (event.key === 'ArrowRight' ? 1 : -1) + dots.length) % dots.length);
+    });
+    track.addEventListener('scroll', () => {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        if (!mobile.matches) return;
+        current = Math.max(0, Math.min(dots.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
+        update(); schedule();
+      }, 120);
+    }, { passive: true });
+    const resize = () => {
+      controls.hidden = !mobile.matches;
+      track.tabIndex = mobile.matches ? 0 : -1;
+      track.scrollTo({ left: mobile.matches ? current * track.clientWidth : 0, behavior: 'instant' });
+      schedule();
+    };
+    new ResizeObserver(resize).observe(track);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }, { threshold: .35 }).observe(track);
+    mobile.addEventListener('change', resize);
+    reduced.addEventListener('change', () => { if (reduced.matches) pause(); });
+    document.addEventListener('visibilitychange', schedule);
+    controls.hidden = !mobile.matches;
+    update(); resize();
+  }
+}
