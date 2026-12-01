@@ -400,7 +400,7 @@ document.querySelectorAll('form[data-lead-form]').forEach(form => {
   });
 });
 
-// Lightweight review rotation: mobile only, with no third-party embed or tracking.
+// Manual mobile reviews: native swipe, arrow buttons and a height fitted to the active card.
 const landingReviewSection = document.querySelector('.landing-review-strip');
 if (landingReviewSection) {
   const track = landingReviewSection.querySelector('.landing-reviews-track');
@@ -408,65 +408,50 @@ if (landingReviewSection) {
   if (track && controls) {
     const mobile = matchMedia('(max-width: 600px)');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const dots = [...controls.querySelectorAll('[data-review-index]')];
-    const toggle = controls.querySelector('.landing-reviews-toggle');
+    const cards = [...track.querySelectorAll('.landing-review-item')];
+    const position = controls.querySelector('.landing-reviews-position');
     let current = 0;
-    let paused = reduced.matches;
-    let visible = false;
-    let hovering = false;
-    let timer;
+    let lastWidth = 0;
     let scrollTimer;
-    const update = () => {
-      dots.forEach((dot, index) => {
-        if (index === current) dot.setAttribute('aria-current', 'true');
-        else dot.removeAttribute('aria-current');
-      });
-      toggle.innerHTML = `${paused ? 'Play' : 'Pause'}<span class="sr-only"> automatic reviews</span>`;
+    const fitCard = () => {
+      track.style.height = mobile.matches ? `${cards[current].offsetHeight}px` : '';
+      position.textContent = `${current + 1} of ${cards.length}`;
     };
-    const schedule = () => {
-      clearTimeout(timer);
-      if (mobile.matches && visible && !paused && !hovering && !document.hidden) {
-        timer = setTimeout(() => move((current + 1) % dots.length), 7000);
-      }
-    };
-    const move = index => {
-      current = index;
+    const move = direction => {
+      current = (current + direction + cards.length) % cards.length;
+      fitCard();
       track.scrollTo({ left: current * track.clientWidth, behavior: reduced.matches ? 'instant' : 'smooth' });
-      update();
-      schedule();
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(fitCard, reduced.matches ? 0 : 500);
     };
-    const pause = () => { paused = true; update(); schedule(); };
-    dots.forEach((dot, index) => dot.addEventListener('click', () => { pause(); move(index); }));
-    toggle.addEventListener('click', () => { paused = !paused; update(); schedule(); });
-    landingReviewSection.addEventListener('focusin', event => { if (event.target !== toggle) pause(); });
-    track.addEventListener('pointerdown', pause, { passive: true });
-    track.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { hovering = true; schedule(); } });
-    track.addEventListener('pointerleave', () => { hovering = false; schedule(); });
+    controls.querySelector('.landing-reviews-previous').addEventListener('click', () => move(-1));
+    controls.querySelector('.landing-reviews-next').addEventListener('click', () => move(1));
     track.addEventListener('keydown', event => {
       if (!mobile.matches || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-      event.preventDefault(); pause();
-      move((current + (event.key === 'ArrowRight' ? 1 : -1) + dots.length) % dots.length);
+      event.preventDefault();
+      move(event.key === 'ArrowRight' ? 1 : -1);
     });
     track.addEventListener('scroll', () => {
+      if (!mobile.matches) return;
       clearTimeout(scrollTimer);
       scrollTimer = setTimeout(() => {
-        if (!mobile.matches) return;
-        current = Math.max(0, Math.min(dots.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
-        update(); schedule();
+        current = Math.max(0, Math.min(cards.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
+        fitCard();
       }, 120);
     }, { passive: true });
     const resize = () => {
       controls.hidden = !mobile.matches;
       track.tabIndex = mobile.matches ? 0 : -1;
-      track.scrollTo({ left: mobile.matches ? current * track.clientWidth : 0, behavior: 'instant' });
-      schedule();
+      if (lastWidth !== track.clientWidth) {
+        lastWidth = track.clientWidth;
+        track.scrollTo({ left: mobile.matches ? current * lastWidth : 0, behavior: 'instant' });
+      }
+      fitCard();
     };
-    new ResizeObserver(resize).observe(track);
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }, { threshold: .35 }).observe(track);
+    const observer = new ResizeObserver(resize);
+    cards.forEach(card => observer.observe(card));
     mobile.addEventListener('change', resize);
-    reduced.addEventListener('change', () => { if (reduced.matches) pause(); });
-    document.addEventListener('visibilitychange', schedule);
-    controls.hidden = !mobile.matches;
-    update(); resize();
+    document.fonts.ready.then(resize);
+    resize();
   }
 }

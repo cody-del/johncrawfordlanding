@@ -323,34 +323,31 @@
 }
 
 /* Four compact, verified reviews; swipeable one at a time on phones. */
-.landing-review-strip { padding-block: 28px 32px; background: #faf7f3; }
-.landing-reviews-heading { display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 20px; }
+.landing-review-strip { padding-block: 24px; background: #faf7f3; }
+.landing-reviews-heading { display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 16px; }
 .landing-reviews-heading img { width: 24px; height: 24px; }
 .landing-reviews-heading p { font-size: 15px; line-height: 1.4; }
 .landing-reviews-heading p > span:first-child { font-weight: 600; }
-.landing-reviews-track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.landing-review-item { position: relative; min-width: 0; margin: 0; padding: 22px; background: white; border: 1px solid #e5dcd4; border-radius: 4px; text-align: left; }
+.landing-reviews-track { display: grid; align-items: start; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.landing-review-item { position: relative; min-width: 0; margin: 0; padding: 18px; background: white; border: 1px solid #e5dcd4; border-radius: 4px; text-align: left; }
 .landing-review-item figcaption { display: flex; align-items: center; gap: 10px; }
 .landing-review-initial { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: #eee7e0; color: var(--walnut); font-size: 14px; font-weight: 600; }
 .landing-review-name { font-size: 13px; font-weight: 600; line-height: 1.4; }
-.landing-review-item .landing-review-stars { margin-top: 12px; }
-.landing-review-item blockquote { margin: 10px 0 0; }
-.landing-review-item blockquote p { font-size: 14px; line-height: 1.65; }
+.landing-review-item .landing-review-stars { margin-top: 8px; }
+.landing-review-item blockquote { margin: 8px 0 0; }
+.landing-review-item blockquote p { font-size: 14px; line-height: 1.6; }
 .landing-reviews-controls { display: none; }
 .landing-reviews-track:focus-visible, .landing-reviews-controls button:focus-visible { outline: 2px solid var(--walnut); outline-offset: 3px; }
 @media (min-width: 601px) and (max-width: 1050px) {
   .landing-reviews-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
-  .landing-review-strip { padding-block: 24px 16px; }
+  .landing-review-strip { padding-block: 20px 12px; }
   .landing-reviews-heading { margin-bottom: 16px; }
-  .landing-reviews-track { grid-template-columns: none; grid-auto-columns: 100%; grid-auto-flow: column; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .landing-reviews-track { display: flex; align-items: flex-start; gap: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
   .landing-reviews-track::-webkit-scrollbar { display: none; }
-  .landing-review-item { scroll-snap-align: start; padding: 22px; }
-  .landing-reviews-controls:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; }
-  .landing-review-dots { display: flex; }
+  .landing-review-item { flex: 0 0 100%; scroll-snap-align: start; padding: 18px; }
+  .landing-reviews-controls:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 4px; }
   .landing-reviews-controls button { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--walnut); cursor: pointer; }
-  .landing-review-dots button span { width: 7px; height: 7px; border-radius: 50%; background: #fff; border: 1px solid #765b47; }
-  .landing-review-dots button[aria-current="true"] span { background: var(--walnut); }
-  .landing-reviews-controls .landing-reviews-toggle { display: block; padding-inline: 10px; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+  .landing-reviews-position { min-width: 42px; text-align: center; font-size: 12px; }
 }
