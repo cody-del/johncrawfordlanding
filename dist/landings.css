@@ -307,3 +307,17 @@
   .landing-sms-links a { padding-block: 2px; }
   .landing-page .landing-form > .btn { margin-top: 12px; }
 }
+
+/* Small brand signatures beneath the hero copy, with no extra card or links. */
+.landing-hero-brands { display: flex; align-items: center; gap: 30px; margin-top: 28px; }
+.landing-hero-brands img { display: block; flex: none; height: auto; object-fit: contain; }
+.landing-hero-brands .landing-brand-hd { width: 150px; }
+.landing-hero-brands .landing-brand-alta { width: 94px; }
+@media (max-width: 800px) {
+  .landing-hero-brands { gap: 24px; margin-top: 22px; }
+  .landing-hero-brands .landing-brand-hd { width: 132px; }
+  .landing-hero-brands .landing-brand-alta { width: 84px; }
+}
+@media (max-width: 600px) {
+  .landing-hero-brands { margin-top: 14px; }
+}
