@@ -351,3 +351,27 @@
   .landing-reviews-controls button { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--walnut); cursor: pointer; }
   .landing-reviews-position { min-width: 42px; text-align: center; font-size: 12px; }
 }
+
+/* Google rating under the trust line, and what happens after the form is sent. */
+.landing-form .landing-rating { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: 4px; color: var(--text); font-size: 14px; line-height: 1.4; }
+.landing-form .landing-rating-stars { color: #b7791f; letter-spacing: 1px; }
+.landing-form .landing-next-step { margin-top: 10px; color: var(--walnut); font-size: 14px; line-height: 1.45; }
+@media (max-width: 600px) {
+  /* The rating line costs ~18px; win it back so the button stays on a 375x667 first screen. */
+  .landing-form .landing-rating { margin-top: 0; font-size: 12.5px; line-height: 1.3; }
+  .landing-page .landing-form { padding-top: 10px; }
+  .landing-form-fields { gap: 6px; margin-top: 6px; }
+  .landing-form label { margin-bottom: 2px; }
+  .landing-page .landing-form > .btn { margin-top: 10px; }
+  .landing-form .landing-next-step { margin-top: 8px; font-size: 13px; }
+}
+
+/* Phones: the sticky bar gives calling the same weight as the quote form and shows the number. */
+@media (max-width: 700px) {
+  .landing-page .mobile-contact { grid-template-columns: 1fr 1fr; }
+  .landing-page .mobile-contact .mobile-contact-call { gap: 6px; background: var(--walnut); color: var(--white); font-weight: 600; white-space: nowrap; }
+  .landing-page .mobile-contact .mobile-contact-call svg { flex: none; }
+}
+@media (max-width: 360px) {
+  .landing-page .mobile-contact a { font-size: 12px; padding-inline: 6px; }
+}
