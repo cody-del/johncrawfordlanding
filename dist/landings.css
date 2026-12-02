@@ -349,7 +349,6 @@
   .landing-review-item { flex: 0 0 100%; scroll-snap-align: start; padding: 18px; }
   .landing-reviews-controls:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 4px; }
   .landing-reviews-controls button { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--walnut); cursor: pointer; }
-  .landing-reviews-position { min-width: 42px; text-align: center; font-size: 12px; }
 }
 
 /* Google rating under the trust line, and what happens after the form is sent. */

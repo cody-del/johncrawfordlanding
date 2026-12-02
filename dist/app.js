@@ -409,13 +409,11 @@ if (landingReviewSection) {
     const mobile = matchMedia('(max-width: 600px)');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const cards = [...track.querySelectorAll('.landing-review-item')];
-    const position = controls.querySelector('.landing-reviews-position');
     let current = 0;
     let lastWidth = 0;
     let scrollTimer;
     const fitCard = () => {
       track.style.height = mobile.matches ? `${cards[current].offsetHeight}px` : '';
-      position.textContent = `${current + 1} of ${cards.length}`;
     };
     const move = direction => {
       current = (current + direction + cards.length) % cards.length;
