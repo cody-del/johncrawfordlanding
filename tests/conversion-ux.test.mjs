@@ -5,11 +5,12 @@ import {readFileSync} from 'node:fs';
 const read = path => readFileSync(new URL(`../dist/${path}`, import.meta.url), 'utf8');
 const LANDINGS = ['index.html', 'motorized-shades/index.html'];
 
-// Google rating checked on the Business Profile 2026-12-02 (4.9, 27 reviews). Update both pages together.
-test('both quote forms show the Google rating under the trust line', () => {
+// Five stars only under the trust line (Emil 2026-12-03): no rating number or review count to keep up to date.
+test('both quote forms show five stars under the trust line, with no rating number or count', () => {
   for (const page of LANDINGS) {
     const html = read(page);
-    assert.match(html, /<p class="landing-trust">Authorized Hunter Douglas Dealer<\/p>\n\s*<p class="landing-rating"><span class="landing-rating-stars" aria-hidden="true">★★★★★<\/span> <span>4\.9 from 27 Google reviews<\/span><\/p>/, page);
+    assert.match(html, /<p class="landing-trust">Authorized Hunter Douglas Dealer<\/p>\n\s*<p class="landing-rating"><span class="landing-rating-stars" role="img" aria-label="Five-star Google reviews">★★★★★<\/span><\/p>/, page);
+    assert.doesNotMatch(html, /4\.9 from|Google reviews<\/span>/, page);
   }
 });
 
