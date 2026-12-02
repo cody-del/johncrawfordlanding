@@ -33,5 +33,5 @@ test('the phone action bar shows the number and dials the main line', () => {
 test('landing pages load the stylesheet version with these styles', () => {
   const css = read('landings.css');
   for (const rule of ['.landing-form .landing-rating', '.landing-form .landing-next-step', '.mobile-contact .mobile-contact-call']) assert.ok(css.includes(rule), rule);
-  for (const page of LANDINGS) assert.match(read(page), /landings\.css\?v=call-bar-20261202/, page);
+  for (const page of LANDINGS) assert.match(read(page), /landings\.css\?v=review-arrows-20261202/, page);
 });
