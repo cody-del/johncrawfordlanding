@@ -366,7 +366,7 @@ document.querySelectorAll('form[data-lead-form]').forEach(form => {
       const leadEmail = String(payload.email || '').trim().toLowerCase();
       form.reset();
       form.classList.add('is-sent');
-      show(result.warning || 'Thank you. We received your request. We’ll contact you to discuss your project and arrange a consultation. Your appointment is not yet confirmed.', false);
+      show(result.warning || 'Thank you. We received your request. We’ll contact you to discuss your project and provide a free quote.', false);
       // Meta Pixel lead, only for a lead GHL confirmed. The pixel isn't loaded for visitors who opted out of
       // ad tracking or send Global Privacy Control, so fbq doesn't exist for them. No contact details are sent.
       try { if (typeof fbq === 'function') fbq('track', 'Lead'); } catch {}

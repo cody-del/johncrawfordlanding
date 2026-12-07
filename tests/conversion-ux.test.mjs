@@ -17,7 +17,7 @@ test('both quote forms show five stars under the trust line, with no rating numb
 test('both quote forms say what happens next, right after the submit button', () => {
   for (const page of LANDINGS) {
     const html = read(page);
-    assert.match(html, /<button class="btn btn-primary" type="submit">Get a Free Quote<\/button>\n\s*<p class="landing-next-step">We’ll call you to set up your free in-home consultation\.<\/p>/, page);
+    assert.match(html, /<button class="btn btn-primary" type="submit">Get a Free Quote<\/button>\n\s*<p class="landing-next-step">We’ll call you to discuss your project and provide a free quote\.<\/p>/, page);
   }
 });
 
