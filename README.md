@@ -31,6 +31,8 @@ Open either route at `http://127.0.0.1:4318`, for example `http://127.0.0.1:4318
 - `dist/app.js`: video, reviews, and dialog behavior.
 - `dist/assets/`: the images, videos, and fonts used by these pages.
 
+Keep images light for phone visitors on ad clicks: WebP, sized to about twice their largest on-screen width, `loading="lazy"` below the hero, and under 100 KB each (`tests/page-weight.test.mjs` checks this). The product photos use a 640/960 `srcset`; the logo is 446×251.
+
 There is no dependency on the full website's homepage or page generators. Edit the HTML directly and run `npm run check` before publishing.
 
 ## Deployment
