@@ -26,7 +26,8 @@ test('every image a landing page loads is right-sized (under 100 KB)', () => {
 test('the hero poster stays the high-priority image and product photos load lazily as WebP', () => {
   for (const page of LANDINGS) {
     const html = read(page);
-    assert.match(html, /<link rel="preload" href="\/assets\/hero-shades-poster-mobile-[^"]+\.webp" as="image" media="\(max-width: 700px\)">/, `${page}: phone poster preload`);
+    assert.match(html, /<link rel="preload" href="\/assets\/hero-shades-poster-mobile-[^"]+\.webp" as="image" media="\(max-width: 700px\)" fetchpriority="high">/, `${page}: phone poster preload`);
+    assert.doesNotMatch(html.match(/<div class="brand">.*?<\/div>/)[0], /fetchpriority/, `${page}: the logo doesn't compete with the hero`);
     assert.match(html, /<img src="\/assets\/hero-shades-poster-desktop-[^"]+\.webp" alt="" width="1280" height="720" fetchpriority="high">/, `${page}: hero poster`);
     const products = [...html.matchAll(/<article class="product"[^>]*>\s*<img\b[^>]*>/g)].map(([tag]) => tag);
     assert.equal(products.length, 4, `${page}: four product cards`);
