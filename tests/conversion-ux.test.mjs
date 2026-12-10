@@ -34,5 +34,13 @@ test('the phone action bar shows the number and dials the main line', () => {
 test('landing pages load the stylesheet version with these styles', () => {
   const css = read('landings.css');
   for (const rule of ['.landing-form .landing-rating', '.landing-form .landing-next-step', '.mobile-contact .mobile-contact-call']) assert.ok(css.includes(rule), rule);
-  for (const page of LANDINGS) assert.match(read(page), /landings\.css\?v=review-arrows-20261202/, page);
+  for (const page of LANDINGS) assert.match(read(page), /landings\.css\?v=fields-48-20261210/, page);
+});
+
+// Touch targets (Emil 2026-12-10): quote form fields are at least 48px tall on every screen size.
+test('quote form fields are at least 48px tall on phones and larger screens', () => {
+  const css = read('landings.css');
+  const heights = [...css.matchAll(/\.landing-form \.landing-form-field input \{[^}]*min-height: (\d+)px/g)].map(m => Number(m[1]));
+  assert.ok(heights.length >= 3, 'field rules found');
+  for (const h of heights) assert.ok(h >= 48, `field min-height ${h}px`);
 });
