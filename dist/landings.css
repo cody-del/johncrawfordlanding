@@ -154,7 +154,7 @@
 .landing-form .landing-follow-up { font-size: 14px; line-height: 1.5; }
 .landing-qualification { margin-top: 16px; padding: 12px 14px; background: var(--linen); border-left: 2px solid var(--magenta); font-size: 13px; line-height: 1.5; }
 .landing-form-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 18px; }
-.landing-form .landing-form-field input { min-height: 46px; padding: 9px 12px; font-size: 16px; }
+.landing-form .landing-form-field input { min-height: 48px; padding: 10px 12px; font-size: 16px; }
 .landing-required { line-height: 1.5; }
 .landing-appointment-options { margin-top: 14px; }
 .landing-appointment-options legend span { font-weight: 400; }
@@ -258,7 +258,7 @@
   .landing-google-badge img { width: 24px; height: 24px; }
   .landing-strip-quote { border: 0; padding: 0; }
   .landing-strip-quote blockquote p { font-size: 18px; }
-  .landing-page .landing-hero .landing-form { padding: 24px 20px; }
+  .landing-page .landing-hero .landing-form { padding: 12px 20px 24px; }
   .landing-page .landing-products { padding-top: 32px; }
 }
 
@@ -297,9 +297,9 @@
   .landing-page .landing-form { padding: 16px 16px 20px; }
   .landing-page .landing-form h2 { font-size: 24px; }
   .landing-form .landing-trust { margin-top: 2px; font-size: 12.5px; }
-  .landing-form-fields { gap: 8px; margin-top: 10px; }
-  .landing-form label { margin-bottom: 3px; font-size: 13px; }
-  .landing-form .landing-form-field input { min-height: 44px; padding-block: 9px; }
+  .landing-form-fields { gap: 6px; margin-top: 8px; }
+  .landing-form label { margin-bottom: 2px; font-size: 13px; }
+  .landing-form .landing-form-field input { min-height: 48px; padding-block: 11px; }
   .landing-sms-consent { margin-top: 12px; padding-top: 10px; }
   .landing-sms-consent legend { margin-bottom: 2px; font-size: 13px; }
   .landing-form .landing-sms-consent .landing-sms-option { padding-block: 4px; font-size: 12px; line-height: 1.4; }
