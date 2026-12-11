@@ -33,8 +33,8 @@ test('the phone action bar shows the number and dials the main line', () => {
 
 test('landing pages load the stylesheet version with these styles', () => {
   const css = read('landings.css');
-  for (const rule of ['.landing-form .landing-rating', '.landing-form .landing-next-step', '.mobile-contact .mobile-contact-call']) assert.ok(css.includes(rule), rule);
-  for (const page of LANDINGS) assert.match(read(page), /landings\.css\?v=fields-48-20261210/, page);
+  for (const rule of ['.landing-form .landing-rating', '.landing-form .landing-next-step', '.mobile-contact .mobile-contact-call', '.landing-form .lead-field-error']) assert.ok(css.includes(rule), rule);
+  for (const page of LANDINGS) assert.match(read(page), /landings\.css\?v=field-errors-20261211/, page);
 });
 
 // Touch targets (Emil 2026-12-10): quote form fields are at least 48px tall on every screen size.
