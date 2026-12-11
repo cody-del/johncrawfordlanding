@@ -10,6 +10,8 @@ LEGAL = {Path('privacy/index.html'), Path('terms/index.html'), Path('accessibili
 PAGES = LANDINGS | LEGAL
 POLICY_LINKS = {'/accessibility/', '/privacy/', '/terms/', '/sms-consent/', '/privacy/#your-privacy-choices'}
 LEGAL_LINKS = POLICY_LINKS | {'/', '/#contact', 'mailto:john@johncrawford.com'}
+# The landing pages' footer also links the main website.
+LANDING_LINKS = POLICY_LINKS | {'https://www.johncrawfordcompany.com/'}
 
 
 class Page(HTMLParser):
@@ -56,7 +58,7 @@ while pending:
         assert page.headings == 1, f'{relative}: expected one H1'
         assert 'name="robots" content="noindex, nofollow"' in text, f'{relative}: must stay out of search results'
         assert POLICY_LINKS <= set(page.links), f'{relative}: footer must link Accessibility, Privacy Policy, Terms of Service, SMS Terms and Your Privacy Choices'
-        allowed = POLICY_LINKS if relative in LANDINGS else LEGAL_LINKS
+        allowed = LANDING_LINKS if relative in LANDINGS else LEGAL_LINKS
         if relative in LANDINGS:
             assert 'contact' in page.ids, f'{relative}: missing quote form'
         else:
