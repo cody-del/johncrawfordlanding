@@ -160,6 +160,10 @@
 .landing-appointment-options legend span { font-weight: 400; }
 .landing-page .landing-form > .btn { min-height: 52px; padding-inline: 12px; }
 .landing-form :is(input, button, a, .lead-form-status) { scroll-margin-block: 32px 100px; }
+/* A message under each field that needs fixing; only shown after a failed send. The 10px top margin
+   keeps it clear of the focus ring (3px + 5px offset) when the field is focused. */
+.landing-form .lead-field-error { margin: 10px 0 0; color: #9b1c1c; font-size: 13px; font-weight: 600; line-height: 1.4; }
+.landing-form .lead-field-error[hidden] { display: none; }
 .landing-page .reviews { padding-block: 52px; }
 .landing-products h2 { margin-bottom: 28px; text-align: center; font-size: 36px; }
 .landing-process { padding-block: 64px; background: var(--linen); margin-top: 64px; }

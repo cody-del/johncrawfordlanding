@@ -310,14 +310,33 @@ document.querySelectorAll('form[data-lead-form]').forEach(form => {
     return '';
   }
 
+  // The message under the button is for the send itself (thank you, a failed send, the person check).
   function show(message, isError) {
     status.textContent = message;
     status.classList.toggle('is-error', isError);
     status.focus();
   }
 
+  // Each field gets its own message, right under it, so every field that needs fixing is named at
+  // once (WCAG 3.3.1 / 3.3.3). They start hidden, so the form's layout doesn't change until a send fails.
+  const fieldErrors = new Map(fields.map(field => {
+    const message = Object.assign(document.createElement('p'), { id: field.id + '-error', className: 'lead-field-error', hidden: true });
+    field.after(message);
+    return [field, message];
+  }));
+
+  function markField(field, error) {
+    const message = fieldErrors.get(field);
+    message.textContent = error;
+    message.hidden = !error;
+    field.setAttribute('aria-invalid', String(!!error));
+    if (error) field.setAttribute('aria-describedby', message.id);
+    else field.removeAttribute('aria-describedby');
+  }
+
+  // A field's message goes as soon as what's typed is valid; until then it stays as it was.
   fields.forEach(field => field.addEventListener('input', () => {
-    if (field.getAttribute('aria-invalid') === 'true' && !problem(field)) { field.setAttribute('aria-invalid', 'false'); field.removeAttribute('aria-describedby'); }
+    if (field.getAttribute('aria-invalid') === 'true' && !problem(field)) markField(field, '');
   }));
 
   form.addEventListener('submit', async event => {
@@ -325,13 +344,14 @@ document.querySelectorAll('form[data-lead-form]').forEach(form => {
     if (pending) return;
     const invalid = fields.filter(field => {
       const error = problem(field);
-      field.setAttribute('aria-invalid', String(!!error));
-      field.removeAttribute('aria-describedby');
+      markField(field, error);
       return error;
     });
     if (invalid.length) {
-      invalid[0].setAttribute('aria-describedby', 'lead-status');
-      show(problem(invalid[0]), true);
+      // The messages are under the fields; clear any older one (such as a failed send) under the button.
+      status.textContent = '';
+      status.classList.remove('is-error');
+      // Typed values stay; the first field to fix gets focus (scroll-margin keeps it clear of the call bar).
       invalid[0].focus();
       return;
     }
