@@ -116,16 +116,39 @@ test('with only the name filled in, phone and email show messages and the phone 
   assert.equal(fetches.length, 0);
 });
 
-test('a field’s message clears once it is valid, and the others stay', async () => {
+test('a flagged field shows what is wrong now while it is corrected, and clears once valid; the others stay', async () => {
   const {submit, shown, phone, email, type} = quoteForm();
   await submit();
   await type(phone, '818');
-  assert.equal(shown()[1].message, 'Please complete the phone number field.', 'still invalid, still shown');
+  assert.deepEqual(shown()[1], {id: 'lead-phone', message: 'Please enter a 10-digit US phone number.', invalid: 'true', describedby: 'lead-phone-error'}, 'the current problem, not the stale "complete the field"');
   await type(phone, '(818) 555-0100');
   assert.deepEqual(shown()[1], {id: 'lead-phone', message: null, invalid: 'false', describedby: null});
   await type(email, 'not-an-email');
+  assert.equal(shown()[2].message, 'Please enter a valid email address.');
+  await type(email, '');
   assert.equal(shown()[2].message, 'Please complete the email field.');
+  await type(email, 'test@example.com');
+  assert.equal(shown()[2].message, null);
   assert.equal(shown()[0].message, 'Please complete the full name field.');
+});
+
+test('typing never shows a message on a field no send has flagged, and never moves focus', async () => {
+  const {submit, shown, doc, name, phone, email, type} = quoteForm();
+  await type(phone, '818');
+  await type(email, 'not-an-email');
+  assert.ok(shown().every(f => f.message === null && f.invalid === null), 'quiet before the first send');
+  await type(name, 'Test Name');
+  await type(phone, '(818) 555-0100');
+  await submit();
+  assert.equal(doc.activeElement, email);
+  // Phone was valid at the send, so editing it again stays quiet until the next send.
+  doc.activeElement = phone;
+  await type(phone, '818');
+  assert.equal(shown()[1].message, null);
+  assert.equal(doc.activeElement, phone, 'focus stays where the visitor is typing');
+  await type(email, 'test@');
+  assert.equal(shown()[2].message, 'Please enter a valid email address.');
+  assert.equal(doc.activeElement, phone);
 });
 
 test('format problems keep their own wording under the field', async () => {

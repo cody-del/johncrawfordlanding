@@ -334,9 +334,12 @@ document.querySelectorAll('form[data-lead-form]').forEach(form => {
     else field.removeAttribute('aria-describedby');
   }
 
-  // A field's message goes as soon as what's typed is valid; until then it stays as it was.
+  // Only a field a send has flagged is checked again as the visitor types: its message always says
+  // what's wrong now (typing "818" in an empty phone field turns "Please complete..." into the
+  // 10-digit message) and goes as soon as the value is valid. Fields not yet flagged stay quiet,
+  // and focus never moves while typing.
   fields.forEach(field => field.addEventListener('input', () => {
-    if (field.getAttribute('aria-invalid') === 'true' && !problem(field)) markField(field, '');
+    if (field.getAttribute('aria-invalid') === 'true') markField(field, problem(field));
   }));
 
   form.addEventListener('submit', async event => {
