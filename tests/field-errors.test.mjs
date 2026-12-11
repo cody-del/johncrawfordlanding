@@ -130,6 +130,11 @@ test('a flagged field shows what is wrong now while it is corrected, and clears 
   await type(email, 'test@example.com');
   assert.equal(shown()[2].message, null);
   assert.equal(shown()[0].message, 'Please complete the full name field.');
+  // Still flagged until the next send: backspacing a digit brings the message back.
+  await type(phone, '(818) 555-010');
+  assert.deepEqual(shown()[1], {id: 'lead-phone', message: 'Please enter a 10-digit US phone number.', invalid: 'true', describedby: 'lead-phone-error'});
+  await type(phone, '(818) 555-0100');
+  assert.equal(shown()[1].message, null);
 });
 
 test('typing never shows a message on a field no send has flagged, and never moves focus', async () => {
@@ -173,4 +178,20 @@ test('a failed send still shows its message under the button', async () => {
   assert.equal(status.classList.contains('is-error'), true);
   assert.equal(doc.activeElement, status);
   assert.ok(shown().every(f => f.message === null));
+});
+
+test('the next send decides which fields are re-checked: one that was valid at it goes quiet again', async () => {
+  const {submit, shown, name, phone, email, type, fetches} = quoteForm();
+  await submit();
+  await type(name, 'Test Name');
+  await type(phone, '(818) 555-0100');
+  await type(email, 'not-an-email');
+  await submit();
+  assert.equal(fetches.length, 0);
+  assert.equal(shown()[2].message, 'Please enter a valid email address.');
+  // Phone was valid at this send, so it is no longer re-checked while typing.
+  await type(phone, '(818) 555-010');
+  assert.equal(shown()[1].message, null);
+  await type(email, 'test@example.com');
+  assert.equal(shown()[2].message, null);
 });

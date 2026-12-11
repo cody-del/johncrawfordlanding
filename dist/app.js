@@ -334,20 +334,24 @@ document.querySelectorAll('form[data-lead-form]').forEach(form => {
     else field.removeAttribute('aria-describedby');
   }
 
-  // Only a field a send has flagged is checked again as the visitor types: its message always says
-  // what's wrong now (typing "818" in an empty phone field turns "Please complete..." into the
-  // 10-digit message) and goes as soon as the value is valid. Fields not yet flagged stay quiet,
-  // and focus never moves while typing.
+  // Fields the last send flagged. Each is checked again on every input until the next send: its
+  // message always says what's wrong now (typing "818" in an empty phone field turns "Please
+  // complete..." into the 10-digit message), goes as soon as the value is valid, and comes back if
+  // it becomes invalid again (say, backspacing a digit). Fields not flagged stay quiet, and focus
+  // never moves while typing.
+  const flagged = new Set();
   fields.forEach(field => field.addEventListener('input', () => {
-    if (field.getAttribute('aria-invalid') === 'true') markField(field, problem(field));
+    if (flagged.has(field)) markField(field, problem(field));
   }));
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (pending) return;
+    flagged.clear();
     const invalid = fields.filter(field => {
       const error = problem(field);
       markField(field, error);
+      if (error) flagged.add(field);
       return error;
     });
     if (invalid.length) {
