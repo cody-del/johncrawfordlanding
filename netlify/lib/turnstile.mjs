@@ -16,7 +16,12 @@ export async function verifyHuman(token, ip, {fetcher = fetch, env = process.env
   try {
     const response = await fetcher(SITEVERIFY_URL, {method: 'POST', body, signal: AbortSignal.timeout(3000)});
     const result = await response.json();
-    if (result?.success === true) return true;
+    if (result?.success === true) {
+      const problem = tokenOriginProblem(result);
+      if (!problem) return true;
+      console.error(`[turnstile] token refused: ${problem}`);
+      return false;
+    }
     console.error(`[turnstile] token refused: ${(result?.['error-codes'] ?? []).join(',') || `HTTP ${response.status}`}`);
     return false;
   } catch (error) {
@@ -24,4 +29,19 @@ export async function verifyHuman(token, ip, {fetcher = fetch, env = process.env
     console.error(`[turnstile] siteverify unavailable: ${error.name}`);
     return true;
   }
+}
+
+// Where the token was solved. Cloudflare only issues tokens on the widget's own hostnames,
+// so this is defence in depth (Cloudflare's docs recommend it): a token solved anywhere
+// outside johncrawfordcompany.com and its subdomains (www., go.) is refused.
+export const TURNSTILE_DOMAIN = 'johncrawfordcompany.com';
+
+// Why a token Cloudflare accepted still doesn't count here, or null when it does.
+export function tokenOriginProblem(result) {
+  const {hostname} = result ?? {};
+  const host = typeof hostname === 'string' ? hostname.toLowerCase() : '';
+  if (host !== TURNSTILE_DOMAIN && !host.endsWith(`.${TURNSTILE_DOMAIN}`)) {
+    return `unexpected hostname ${JSON.stringify(host.slice(0, 100) || '(none)')}`;
+  }
+  return null;
 }

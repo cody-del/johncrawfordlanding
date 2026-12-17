@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import {verifyHuman, SITEVERIFY_URL, TOKEN_FIELD} from '../netlify/lib/turnstile.mjs';
 import {createLeadHandler} from '../netlify/lib/lead-http.mjs';
 import {config} from '../netlify/functions/lead.mjs';
+import {tokenOriginProblem} from '../netlify/lib/turnstile.mjs';
 
 const env = {TURNSTILE_SECRET_KEY: 'test-secret-not-real'};
 // Answers siteverify with `answer` and records what was asked.
@@ -25,7 +26,7 @@ test('without a secret the check is off', async () => {
 });
 
 test('a token Cloudflare accepts passes, sent with the secret and the visitor IP', async () => {
-  const {calls, fetcher} = cloudflare({success: true});
+  const {calls, fetcher} = cloudflare({success: true, hostname: 'www.johncrawfordcompany.com'});
   assert.equal(await verifyHuman('token-1', '1.2.3.4', {fetcher, env}), true);
   assert.equal(calls[0].url, SITEVERIFY_URL);
   assert.deepEqual(Object.fromEntries(calls[0].body), {secret: 'test-secret-not-real', response: 'token-1', remoteip: '1.2.3.4'});
@@ -123,4 +124,16 @@ test('a token Cloudflare marks expired is swapped, whatever its age', async () =
 test('if the Turnstile script never loads the lead still goes, with an empty token', async () => {
   const {token} = await runHumanCheck({failScript: true});
   assert.equal(token, '');
+});
+
+test('accepts tokens solved on johncrawfordcompany.com, www. or go.', () => {
+  for (const hostname of ['johncrawfordcompany.com', 'www.johncrawfordcompany.com', 'go.johncrawfordcompany.com', 'WWW.JOHNCRAWFORDCOMPANY.COM']) assert.equal(tokenOriginProblem({success: true, hostname}), null);
+});
+
+test('refuses tokens Cloudflare accepted on any other host, or with no hostname', async () => {
+  for (const hostname of ['evil.example', 'johncrawfordcompany.com.evil.example', 'notjohncrawfordcompany.com', undefined]) {
+    assert.match(tokenOriginProblem({success: true, hostname}), /unexpected hostname/);
+  }
+  const {fetcher} = cloudflare({success: true, hostname: 'evil.example'});
+  assert.equal(await verifyHuman('token-1', '203.0.113.1', {fetcher, env: {TURNSTILE_SECRET_KEY: 'test-secret-not-real'}}), false);
 });
