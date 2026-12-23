@@ -9,7 +9,7 @@ const LANDINGS = ['index.html', 'motorized-shades/index.html'];
 test('both quote forms show five stars under the trust line, with no rating number or count', () => {
   for (const page of LANDINGS) {
     const html = read(page);
-    assert.match(html, /<p class="landing-trust">Authorized Hunter Douglas Dealer<\/p>\n\s*<p class="landing-rating"><span class="landing-rating-stars" role="img" aria-label="Five-star Google reviews">★★★★★<\/span><\/p>/, page);
+    assert.match(html, /<p class="landing-trust">Hunter Douglas Dealer<\/p>\n\s*<p class="landing-rating"><span class="landing-rating-stars" role="img" aria-label="Five-star Google reviews">★★★★★<\/span><\/p>/, page);
     assert.doesNotMatch(html, /4\.9 from|Google reviews<\/span>/, page);
   }
 });
