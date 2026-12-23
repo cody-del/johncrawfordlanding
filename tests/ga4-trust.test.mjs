@@ -39,7 +39,7 @@ test('GA4 events name send_to so they never reach Google Ads, and stay on the go
 test('both quote forms show the Hunter Douglas trust line under the heading', () => {
   for (const page of LANDINGS) {
     const html = read(page);
-    assert.match(html, /<h2 id="quote-heading">Get a Free Quote<\/h2>\n\s*<p class="landing-trust">Authorized Hunter Douglas Dealer<\/p>/);
+    assert.match(html, /<h2 id="quote-heading">Get a Free Quote<\/h2>\n\s*<p class="landing-trust">Hunter Douglas Dealer<\/p>/);
   }
 });
 
