@@ -132,10 +132,12 @@ test('both landing forms are live and post to the quote form', () => {
     const html = readFileSync(new URL(`../dist/${page}`, import.meta.url), 'utf8');
     const form = html.match(/<form class="landing-form"[\s\S]*?<\/form>/)[0];
     assert.match(form, /data-lead-form="quote"/);
-    assert.match(form, /<button class="btn btn-primary" type="submit">Get a Free Quote<\/button>/);
+    // Off until app.js can handle the form (see tests/field-errors.test.mjs); nothing else in the form is off.
+    assert.match(form, /<button class="btn btn-primary" type="submit" disabled>Get a Free Quote<\/button>/);
+    assert.equal(form.match(/\bdisabled\b/g).length, 1);
     assert.match(form, /name="website"/);
     assert.match(form, /class="lead-form-status"/);
-    assert.doesNotMatch(form, /\bdisabled\b|Form preview/);
+    assert.doesNotMatch(form, /Form preview/);
     for (const name of ['name', 'phone', 'email']) assert.match(form, new RegExp(`name="${name}"[^>]*required`));
     assert.doesNotMatch(html, /does not accept submissions/);
   }

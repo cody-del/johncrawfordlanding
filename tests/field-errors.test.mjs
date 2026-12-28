@@ -42,7 +42,7 @@ function quoteForm({serverError} = {}) {
     field('lead-email', 'email', 'email', 'Email'),
   ];
   const status = element({id: 'lead-status', textContent: ''});
-  const button = element({textContent: 'Get a Free Quote', disabled: false});
+  const button = element({textContent: 'Get a Free Quote', disabled: true});
   const form = element({
     dataset: {leadForm: 'quote'},
     querySelector: selector => ({'.lead-form-status': status, 'button[type="submit"]': button})[selector],
@@ -67,7 +67,7 @@ function quoteForm({serverError} = {}) {
   const [name, phone, email] = fields;
   const messageFor = f => f.nextSibling;
   return {
-    form, status, fields, name, phone, email, fetches, doc, messageFor,
+    form, status, button, fields, name, phone, email, fetches, doc, messageFor,
     submit: () => form.fire('submit'),
     type: async (f, value) => { f.value = value; await f.fire('input'); },
     // What each field shows: its visible message (or null), aria-invalid and aria-describedby.
@@ -77,6 +77,12 @@ function quoteForm({serverError} = {}) {
     })),
   };
 }
+
+// tests/lead.test.mjs checks that the button is off in both pages' HTML. Pressed before app.js handles the form,
+// the browser would load the page again with the visitor's details in its address.
+test('the quote button is off until app.js handles the form, then on', () => {
+  assert.equal(quoteForm().button.disabled, false);
+});
 
 test('each field gets a hidden message right after it before any send, so the layout is unchanged', () => {
   const {fields, messageFor} = quoteForm();
