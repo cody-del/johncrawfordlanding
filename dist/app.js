@@ -289,6 +289,23 @@ function humanCheck(form) {
 // netlify/lib/lead.mjs refuses anything sent sooner than this after the page loads.
 const LEAD_MIN_FILL_MS = 3000;
 const LEAD_CALL_US = 'We couldn’t confirm your request. Please call (818) 884-5464 before sending it again.';
+
+// The ad values in this page's address, which netlify/lib/lead.mjs writes in a note on the contact.
+// Nothing is saved in the browser, and a problem here never holds up the lead. Cut to the 200
+// characters the note keeps, so a very long address can't make the request too large.
+const AD_CLICK_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'gbraid', 'wbraid', 'fbclid'];
+function adClick() {
+  try {
+    // Visitors who opted out of ad tracking (see /privacy/) or send Global Privacy Control are left out.
+    if (window.jcAdOptOut) return undefined;
+    const params = new URLSearchParams(location.search);
+    const found = AD_CLICK_KEYS.filter(key => params.get(key)).map(key => [key, params.get(key).slice(0, 200)]);
+    return found.length ? Object.fromEntries(found) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 document.querySelectorAll('form[data-lead-form]').forEach(form => {
   const status = form.querySelector('.lead-form-status');
   const button = form.querySelector('button[type="submit"]');
@@ -379,6 +396,7 @@ document.querySelectorAll('form[data-lead-form]').forEach(form => {
       payload.page = location.pathname;
       // Time since the page started loading, on this browser's own clock.
       payload.elapsedMs = Math.round(performance.now());
+      payload.adClick = adClick();
       payload['cf-turnstile-response'] = token;
       const response = await fetch('/api/lead', {
         method: 'POST',

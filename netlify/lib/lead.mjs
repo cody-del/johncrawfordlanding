@@ -20,6 +20,20 @@ export const EMAIL = /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-.]*)[A-Z0-9_+-]@([A-Z0-9][A-
 
 const CONTACT_LIMITS = {name: 120, phone: 30, email: 254};
 
+// The ad values app.js reads from the page's address, in the order the note lists them.
+// Google sends gbraid or wbraid instead of gclid for some iPhone clicks.
+const AD_CLICK_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'gbraid', 'wbraid', 'fbclid'];
+
+// One line per known value. Anyone can write these in an address, so each is kept to one
+// line of plain text and 200 characters, and other names are ignored.
+function adClickLines(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return [];
+  return AD_CLICK_KEYS.flatMap(key => {
+    const value = typeof raw[key] === 'string' ? raw[key].replace(/[\s\u0000-\u001f\u007f-\u009f]+/g, ' ').trim().slice(0, 200) : '';
+    return value ? [`${key}: ${value}`] : [];
+  });
+}
+
 export async function submitLead(data, {fetcher = fetch, rateLimited = () => false, env = process.env, now = () => new Date()} = {}) {
   const fail = (status, error) => ({status, body: {success: false, error}});
   if (!data || typeof data !== 'object' || Array.isArray(data)) return fail(400, 'Please check your contact details.');
@@ -120,12 +134,15 @@ export async function submitLead(data, {fetcher = fetch, rateLimited = () => fal
     console.error(`[lead] GHL request failed: ${error.name}`);
     return fail(502, `We couldn’t confirm your request. Please call ${PHONE} before submitting again.`);
   }
+  // The note also lists the ad values; the contact's inquiry-details field stays as it was.
+  const adLines = adClickLines(data.adClick);
+  const noteBody = [submissionDetails(), ...(adLines.length ? ["Ad and campaign details from the visitor's link:", ...adLines] : [])].join('\n');
   // The contact and snapshot are saved; report a missing alert note to the visitor.
   let noteFailed = false;
   try {
     const response = await fetcher(`${GHL_API}/contacts/${encodeURIComponent(contactId)}/notes`, {
       method: 'POST', headers,
-      body: JSON.stringify({body: submissionDetails()}), signal: AbortSignal.timeout(3000),
+      body: JSON.stringify({body: noteBody}), signal: AbortSignal.timeout(3000),
     });
     if (!response.ok) {
       noteFailed = true;

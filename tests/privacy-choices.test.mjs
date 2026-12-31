@@ -104,6 +104,9 @@ test('the privacy policy discloses Google Ads, Meta, GA4 and the opt-out, and le
   const policy = readFileSync(join(dist, 'privacy/index.html'), 'utf8');
   assert.ok(policy.includes('Google tag from Google Ads'));
   assert.ok(policy.includes('Google forwarding number'));
+  // app.js adClick(): saved in the contact's note, except for visitors who opted out.
+  assert.ok(policy.includes('If the link that brought you here includes ad or campaign details, we save them with your quote request in HighLevel.'));
+  assert.ok(policy.includes('Ad and campaign details from your link are not saved with your quote request.'));
   assert.ok(policy.includes('<h2 id="your-privacy-choices">Your Privacy Choices</h2>'));
   assert.ok(policy.includes('Global Privacy Control'));
   assert.ok(policy.includes('data-ad-optout="on"') && policy.includes('data-ad-optout="off"'));
