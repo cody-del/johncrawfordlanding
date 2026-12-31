@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 // Runs dist/app.js's real quote-form code against a small fake form (name, phone, email, as on both
 // landing pages). Nothing here reaches the network: fetch is a stub that records calls.
-function quoteForm({serverError} = {}) {
+function quoteForm({serverError, search = '', optOut = false} = {}) {
   const app = readFileSync(new URL('../dist/app.js', import.meta.url), 'utf8');
   const start = app.indexOf('const LEAD_MIN_FILL_MS');
   const end = app.indexOf('\n});\n', app.indexOf("document.querySelectorAll('form[data-lead-form]')")) + 5;
@@ -52,7 +52,9 @@ function quoteForm({serverError} = {}) {
   const fetches = [];
   const sandbox = {
     document: {querySelectorAll: () => [form], createElement: () => element({textContent: ''}), get activeElement() { return doc.activeElement; }},
-    location: {pathname: '/', hostname: 'localhost'},
+    location: {pathname: '/', hostname: 'localhost', search},
+    window: {jcAdOptOut: optOut},
+    URLSearchParams,
     performance: {now: () => 60_000},
     setTimeout: fn => setImmediate(fn),
     AbortSignal: {},
@@ -200,4 +202,18 @@ test('the next send decides which fields are re-checked: one that was valid at i
   assert.equal(shown()[1].message, null);
   await type(email, 'test@example.com');
   assert.equal(shown()[2].message, null);
+});
+
+test('the form sends the known ad values from the address, but never for a visitor who opted out', async () => {
+  const send = async options => {
+    const page = quoteForm(options);
+    page.name.value = 'Ada King'; page.phone.value = '(818) 555-0142'; page.email.value = 'ada@example.com';
+    await page.submit();
+    assert.equal(page.fetches.length, 1);
+    return JSON.parse(page.fetches[0].options.body);
+  };
+  const search = '?utm_term=motorized+shades&gclid=Cj0-1&gbraid=&email=x%40example.com&utm_campaign=' + 'c'.repeat(400);
+  assert.deepEqual((await send({search})).adClick, {utm_term: 'motorized shades', gclid: 'Cj0-1', utm_campaign: 'c'.repeat(200)});
+  assert.equal('adClick' in await send({}), false);
+  assert.equal('adClick' in await send({search, optOut: true}), false);
 });

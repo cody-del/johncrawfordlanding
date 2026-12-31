@@ -159,3 +159,21 @@ test('each landing route sends only its campaign tag and preserves appointment t
     }
   }
 });
+
+test('ad values from the address go at the end of the note, and nowhere else', async () => {
+  const send = async adClick => {
+    const {calls, fetcher} = ghl();
+    assert.equal((await submitLead(lead({adClick}), {fetcher, env, now})).status, 200);
+    return calls.map(call => call.body);
+  };
+  const [contact, note] = await send({utm_term: 'motorized shades', gclid: 'Cj0-1', gbraid: 'gb-1', wbraid: 'wb-1', email: 'x@example.com'});
+  const plain = await send(undefined);
+  assert.deepEqual(contact, plain[0]);
+  assert.equal(plain[1].body, expectedSubmission);
+  assert.equal(note.body, `${expectedSubmission}\nAd and campaign details from the visitor's link:\nutm_term: motorized shades\ngclid: Cj0-1\ngbraid: gb-1\nwbraid: wb-1`);
+  for (const none of [null, 'gclid', ['gclid'], {}, {email: 'x@example.com', gclid: '  ', utm_term: {a: 1}}]) {
+    assert.deepEqual(await send(none), plain, JSON.stringify(none));
+  }
+  const messy = await send({utm_campaign: 'a\nPhone:\u0000 1', gclid: 'x'.repeat(400)});
+  assert.ok(messy[1].body.endsWith(`:\nutm_campaign: a Phone: 1\ngclid: ${'x'.repeat(200)}`));
+});
